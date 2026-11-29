@@ -29,7 +29,7 @@ public class ConcurrencyTests
     }
 
     /// <summary>Runs every action on its own dedicated thread, released together by a barrier.</summary>
-    private static List<OperationResult> RunConcurrently(IReadOnlyList<Func<OperationResult>> actions)
+    private static List<OperationResult> RunConcurrently(List<Func<OperationResult>> actions)
     {
         using var barrier = new Barrier(actions.Count);
         var tasks = actions

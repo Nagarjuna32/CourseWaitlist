@@ -4,6 +4,13 @@ namespace CourseWaitlist.Tests;
 
 public class CliTests
 {
+    private static readonly string[] LearnerRegisteredLines =
+    [
+        "Learner registered.",
+        "Learner registered.",
+        "Learner registered.",
+    ];
+
     private static (int Code, string[] Lines, string Error) Run(string commands, params string[] args)
     {
         using var input = new StringReader(commands);
@@ -17,17 +24,13 @@ public class CliTests
     [Fact]
     public void Full_session_covers_enrol_waitlist_ineligible_and_promotion()
     {
-        var script = string.Join(
-            '\n',
-            "learner a CS101", "learner b CS101", "learner c", string.Empty,
-            "enroll a", "enroll b", "enroll c", "enroll a", "status",
-            "drop a", "drop a", "status", "quit", "status");
+        const string script = "learner a CS101\nlearner b CS101\nlearner c\n\nenroll a\nenroll b\nenroll c\nenroll a\nstatus\ndrop a\ndrop a\nstatus\nquit\nstatus";
 
         var (code, lines, error) = Run(script, "--capacity", "1", "--prereq", "CS101");
 
         Assert.Equal(0, code);
         Assert.Equal(string.Empty, error);
-        Assert.Equal(new[] { "Learner registered.", "Learner registered.", "Learner registered." }, lines[..3]);
+        Assert.Equal(LearnerRegisteredLines, lines[..3]);
         Assert.Equal("Enrolled: Learner enrolled.", lines[3]);
         Assert.Equal("Waitlisted: Course is full; learner added to the waitlist. (waitlist position 1)", lines[4]);
         Assert.StartsWith("Ineligible", lines[5], StringComparison.Ordinal);
@@ -120,7 +123,7 @@ public class CliTests
 }
 
 [CollectionDefinition("Console", DisableParallelization = true)]
-public sealed class ConsoleCollection;
+public sealed class ConsoleCollectionFixture;
 
 /// <summary>Exercises the real process entry point; Console is process-global, hence no parallelism.</summary>
 [Collection("Console")]
