@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>CourseWaitlist.Cli</RootNamespace>
+    <Description>Thin command-line adapter for exploring the course waitlist service.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CourseWaitlist\CourseWaitlist.csproj" />
+    <InternalsVisibleTo Include="CourseWaitlist.Tests" />
+  </ItemGroup>
+
+</Project>

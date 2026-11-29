@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/CourseWaitlist/CourseWaitlist.csproj" />
+  <Project Path="src/CourseWaitlist.Cli/CourseWaitlist.Cli.csproj" />
+  <Project Path="tests/CourseWaitlist.Tests/CourseWaitlist.Tests.csproj" />
+</Solution>

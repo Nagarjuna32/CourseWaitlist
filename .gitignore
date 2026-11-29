@@ -1,0 +1,11 @@
+bin/
+obj/
+TestResults/
+coverage*.xml
+*.user
+.vs/
+.idea/
+.vscode/
+.sonarqube/
+.scannerwork/
+.env
