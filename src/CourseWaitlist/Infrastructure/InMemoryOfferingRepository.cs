@@ -14,7 +14,7 @@ public sealed class InMemoryOfferingRepository : IOfferingRepository
         _offering = offering;
     }
 
-    public CourseOffering Get() => _offering;
+    public CourseOffering GetOffering() => _offering;
 
     public void Save(CourseOffering offering)
     {

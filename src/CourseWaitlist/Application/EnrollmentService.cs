@@ -54,7 +54,7 @@ public sealed partial class EnrollmentService
         OperationResult result;
         lock (_gate)
         {
-            var offering = _offerings.Get();
+            var offering = _offerings.GetOffering();
             result = EnrollLocked(offering, id);
             _offerings.Save(offering);
         }
@@ -73,7 +73,7 @@ public sealed partial class EnrollmentService
         OperationResult result;
         lock (_gate)
         {
-            var offering = _offerings.Get();
+            var offering = _offerings.GetOffering();
             result = DropLocked(offering, id);
             _offerings.Save(offering);
         }
@@ -86,7 +86,7 @@ public sealed partial class EnrollmentService
     {
         lock (_gate)
         {
-            var offering = _offerings.Get();
+            var offering = _offerings.GetOffering();
             return new OfferingSnapshot(
                 offering.CourseCode,
                 offering.Capacity,

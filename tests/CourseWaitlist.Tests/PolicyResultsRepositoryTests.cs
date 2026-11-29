@@ -122,9 +122,9 @@ public class RepositoryTests
         var second = new CourseOffering(CourseCode.Create("CS202"), 2);
         var repository = new InMemoryOfferingRepository(first);
 
-        Assert.Same(first, repository.Get());
+        Assert.Same(first, repository.GetOffering());
         repository.Save(second);
-        Assert.Same(second, repository.Get());
+        Assert.Same(second, repository.GetOffering());
     }
 
     [Fact]
