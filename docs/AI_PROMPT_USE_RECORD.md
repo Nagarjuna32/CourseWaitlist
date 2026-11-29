@@ -142,17 +142,30 @@ The previous statement that no .NET build or test had been run described the ori
 is superseded by this current verification result. The Python prototype's coverage and mutation results do not
 establish coverage or mutation results for the C# submission.
 
-## D. Candidate's independent review
+## D. Independent review and candidate sign-off
 
-Copilot compared the implementation, tests and deliverables to the supplied criteria and verified the current
-build/test command above. This does not claim that the candidate personally performed a line-by-line review.
-Before submission, the candidate should still read the implementation, challenge the documented policy, and
-record any personal changes or concerns here. The following tooling checks remain optional/unrun in this review:
+A later Copilot review compared the implementation and deliverables with the acceptance criteria, inspected the
+relevant source and tests, and ran the build and coverage-gated tests against the current workspace. This is
+independent execution evidence relative to the original code-generation session, but it is still AI-assisted; it
+is **not** represented as a personal review by the candidate. The test run verifies the checked-in behavior, not
+every design assumption or external CI environment.
 
-- Coverage report (`dotnet test --no-build -p:CollectCoverage=true`): 100% line, branch and method coverage (2026-11-29, local Windows run).
-- Mutation test (Stryker or a deliberate defect): ______
-- Vulnerability scan / SonarQube / Checkmarx: ______
-- Candidate's review of guards, locking, FIFO and ineligible-at-front behavior: ______
-- Additional limitations or changes personally identified: ______
+AI contributions included requirements/design suggestions, implementation and test generation, and later
+documentation/analyzer fixes. Suggestions were not accepted automatically: dispositions are listed in sections
+B1-B4. For example, the initial CA1861 fix suggestion used a static array, but inspection of the reported call
+site showed the issue was a constant params array passed to `string.Join`; the final change instead uses a
+constant script string. The production rename for CA1716 and the other test analyzer fixes were checked by
+building with warnings as errors and running tests. Current results are in C-current; mutation testing and
+security/static-analysis scanners remain unrun.
+
+**Candidate's own review is still required before submission.** Please complete this section only after personally
+reviewing the code and results; do not treat AI review or test execution as your own sign-off.
+
+- Candidate reviewed the enrollment/drop/promotion code and capacity/queue invariants: ______
+- Candidate challenged the prerequisite and skip-and-retain assumptions: ______
+- Candidate independently ran or reviewed the build/tests and results: ______
+- Additional concerns, edits, or rejected AI suggestions: ______
+- Mutation test (Stryker or a deliberate defect), if run: ______
+- Vulnerability scan / SonarQube / Checkmarx, if run: ______
 
 Signed (name/date): ______________________
