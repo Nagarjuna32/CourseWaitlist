@@ -6,12 +6,11 @@ course offering**. C# 14 on .NET 10 (LTS). No frontend, catalog, payments, ident
 > The assessment supplied no starter project, so this uses the permitted fallback: a small service with an
 > in-memory store plus a thin console adapter.
 
-> **Build status - read this first.** The authoring environment had **no .NET SDK and no network**, so this
-> solution has **not been compiled or run**. It was reviewed line by line and lexically checked, and its
-> behaviour mirrors a Python prototype whose 66 tests, 100 % line coverage and 13/13 mutation checks did run
-> (see `docs/AI_PROMPT_USE_RECORD.md`). Your first command should be `dotnet build -warnaserror`; fix anything
-> it reports, then run the gates below. NuGet versions in `Directory.Packages.props` were not restored here -
-> bump them to the latest if restore complains.
+> **Build/test status.** Verified locally with SDK **11.0.100** (the `global.json` SDK 10 baseline allows
+> newer major versions): `dotnet build --no-restore -warnaserror` succeeded with zero warnings/errors;
+> `dotnet test --no-build -p:CollectCoverage=true` passed **122 tests** with **100% line and branch coverage**.
+> The projects still target `net10.0`. Mutation testing, vulnerability scanning, SonarQube and Checkmarx remain
+> unrun; no results for those checks are claimed.
 
 ## Layout
 
@@ -25,7 +24,7 @@ src/CourseWaitlist/               library
     Application/                  EnrollmentService, results, repository ports
     Infrastructure/               in-memory repositories
 src/CourseWaitlist.Cli/           thin console adapter + composition root
-tests/CourseWaitlist.Tests/       xUnit: 74 test methods (unit, acceptance, concurrency, CLI)
+tests/CourseWaitlist.Tests/       xUnit: 122 discovered tests (unit, acceptance, concurrency, CLI)
 docs/                             DESIGN_SPECIFICATION.md, AI_PROMPT_USE_RECORD.md, LIMITATIONS.md
 ```
 
@@ -41,10 +40,10 @@ dotnet build -warnaserror
 ## Run the tests
 
 ```bash
-dotnet test                                             # all tests
+dotnet test -warnaserror                                # all tests; warnings fail the build
 dotnet test --filter "FullyQualifiedName~Concurrency"   # only the concurrency tests
 
-# Coverage gate: fails unless line AND branch coverage are 100 % (coverlet.msbuild, opencover output in TestResults/)
+# Coverage gate: enforces 100% total line and branch coverage (Coverlet; OpenCover output in TestResults/)
 dotnet test -p:CollectCoverage=true
 
 # Optional: mutation testing

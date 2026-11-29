@@ -1,16 +1,19 @@
 # AI Prompt and Use Record
 
-**AI tool:** Claude (Anthropic) used as an engineering assistant in one chat session.
-**Data hygiene:** no credentials, secrets, personal data or proprietary code were placed in prompts. The only
-attachment was the assessment brief (PDF).
+**AI tools:** Claude (Anthropic) was used during initial implementation; GitHub Copilot in Visual Studio was
+used for the subsequent review and fixes recorded below.
+**Data hygiene:** no credentials, secrets, personal data or proprietary code were placed in prompts. The initial
+session used the assessment brief (PDF); the subsequent session used the assessment criteria and this local
+workspace.
 
 > **Candour statement.** Sections A-C record what the AI produced and how it was checked *inside the
 > session*. Section D is the candidate's own independent review and is deliberately left for the candidate to
 > complete - the assessment asks for *independent* verification, and nobody should submit a statement of review
 > they did not perform. Edit anything here that does not match what you actually did.
 >
-> **Most important fact about verification:** the .NET solution was **never compiled or run** by the AI
-> (no .NET SDK, no network in its environment). What *was* executed is described in section C.
+> **Verification note:** the original authoring session had no .NET SDK or network, so it did not compile or run
+> the .NET solution. Later Copilot-assisted work did run a .NET build and test suite; current evidence is in
+> section C-current.
 
 ---
 
@@ -26,12 +29,18 @@ attachment was the assessment brief (PDF).
 | P6 | "best AI used as an engineering assistant." | - |
 | P7 | "generate final submission package." | - |
 | P8 | "use .NET 10" | - |
+| P9 | Summary: "Check whether anything is missing against these acceptance criteria and make the changes." The prompt included the supplied objective, acceptance criteria, scope boundaries and deliverables. | Assessment criteria in the chat; local workspace inspected in Visual Studio. |
 
 P1-P7 were one message. The brief supplied no starter project, so the AI chose the brief's own fallback
 (service + in-memory store + thin CLI). It first produced a **Python 3.12 prototype** (executed and verified, see
-C1-C5). P8 then asked for .NET 10, and the whole solution was re-implemented in C# 14 with the same design,
-policy decisions and a ported test suite. The Python prototype is **not** part of this submission; it served as
-an executable reference for the behaviour.
+C1-C5). P8 then asked for .NET 10, and the whole solution was re-implemented in C# 14 with the same design
+and policy decisions; the test suite was ported and subsequently extended. The Python prototype is **not** part
+of this submission; it served as an executable reference for the behaviour.
+
+P9 asked Copilot to compare the current solution to the supplied criteria. It found documentation drift rather
+than an uncovered acceptance requirement: the design spec still named the old offering-repository `Get()` API,
+and setup/build/test statements no longer reflected the current SDK and test suite. Those documentation
+mismatches were corrected; no out-of-scope feature was added.
 
 ## B. AI engineering activities and disposition of the output
 
@@ -73,6 +82,24 @@ verification tooling, documentation.
 | Removing an ineligible learner from the queue | Loses earned priority; contradicts A3. |
 | Excluding `Program.Main` from coverage with an attribute | Hides code from the gate; tested via redirected `Console` instead. |
 
+### B4. Follow-up fixes and criteria review
+
+| Prompt / AI suggestion | Review and disposition | Files / verification |
+|---|---|---|
+| CI reported CA1716 for `IOfferingRepository.Get()`. | **Accepted and renamed** to `GetOffering`; all service, implementation and test references were updated. | Application port, in-memory adapter, service, repository test; production/test project builds and targeted test passed. |
+| CI reported CA1711, CA1861 and CA1859 in tests. | **Edited after review.** Renamed the xUnit collection fixture and narrowed the concurrency helper parameter as suggested. Copilot initially addressed CA1861 with a static array, but review showed the reported site was `string.Join`'s constant params array; replaced that with a constant script string instead. | `CliTests.cs`, `ConcurrencyTests.cs`; CI build passed; coverage-gated run passed all 122 tests at 100% line/branch coverage. |
+| P9 criteria comparison. | **Accepted.** No missing acceptance behavior was identified in the reviewed service/tests; the changes were limited to stale documentation and verification status. | README, design spec, AI use record and limitations; full test suite passed. |
+
+### B5. Task decomposition
+
+| Step | Work | Result |
+|---|---|---|
+| 1 | Extract the bounded scope, acceptance criteria, prerequisite rule and skip/retain decision. | One offering only; no frontend, catalog or database; assumptions recorded in the design spec. |
+| 2 | Model enrollment, capacity and FIFO queue invariants in the domain aggregate. | `CourseOffering` owns seat and waitlist mutations; value objects validate identifiers. |
+| 3 | Orchestrate enroll/drop and promotion through a serialized application service. | `EnrollmentService` uses repository and eligibility ports under one lock. |
+| 4 | Add the minimal runnable adapter and focused verification. | CLI plus unit, acceptance, error-path and concurrency tests. |
+| 5 | Review AI output against analyzers and requirements; verify changes. | Corrected the analyzer issues, checked documentation against the API, and ran the CI build plus coverage-gated tests (122 passed; 100% line/branch coverage). |
+
 ## C. Verification evidence
 
 ### C-prototype. Python reference implementation (executed in the session; not submitted)
@@ -86,9 +113,13 @@ verification tooling, documentation.
 | C5 | Stdlib AST scan (unused imports, complexity, broad `except`, risky calls, duplicated literals) | 0 findings |
 
 These validate the **policy and algorithm** (skip-and-retain, reconciliation, FIFO, idempotent drops, atomic
-failure behaviour). The C# test suite is a port of those tests (74 xUnit methods).
+failure behaviour). The C# suite began as a port of those tests and has since been extended; the current test
+runner discovers 122 tests.
 
-### C-dotnet. What was actually checked on the .NET solution
+### C-dotnet. Initial checks on the .NET solution
+
+The following checks were recorded during initial authoring, before the later fixes and additions documented
+below. They are historical checks, not a substitute for the current build/test result.
 
 | ID | Check | Result |
 |---|---|---|
@@ -97,32 +128,31 @@ failure behaviour). The C# test suite is a port of those tests (74 xUnit methods
 | E3 | Manual compile-oriented review of every file (nullability flow, overload resolution, definite assignment, Color-Color members, generator requirements) | issues found and fixed (see B2) |
 | E4 | Count of tests | 63 `[Fact]` + 11 `[Theory]` = 74 methods |
 
-### Not run (be explicit in your own submission)
+### C-current. Verification in this Copilot-assisted review
 
-`dotnet restore/build/test`, coverlet line **and** branch coverage, `-warnaserror` build, Stryker mutation
-testing, `dotnet list package --vulnerable`, SonarQube, Checkmarx. **Therefore the "100 % coverage" and "no
-Sonar/Checkmarx issues" goals are unmeasured for the .NET code.** The tests were written to hit every branch
-(each `Outcome`, each guard, each CLI path), and the coverage gate is configured at 100 % line + branch, but
-only a real run can confirm it. Compiler-synthesised record members and `[LoggerMessage]` output are excluded
-by coverlet's defaults (`[CompilerGenerated]`/`[GeneratedCode]`).
+| Check | Result |
+|---|---|
+| `dotnet --version` from the repository root | `11.0.100` selected through `global.json`; projects target `net10.0`. |
+| `dotnet build --no-restore -warnaserror` | Succeeded: 0 warnings, 0 errors. |
+| `dotnet test --no-build -p:CollectCoverage=true` | Passed: 122, failed: 0, skipped: 0; Coverlet reported 100% line, branch and method coverage. |
+| Focused CLI and concurrency tests during the preceding analyzer fixes | Both passed; the full suite above also includes them. |
+| Mutation testing, vulnerability scanning, SonarQube and Checkmarx | Not run in this review; no results for those checks are claimed. |
 
-## D. Candidate's independent review - COMPLETE BEFORE SUBMITTING
+The previous statement that no .NET build or test had been run described the original authoring environment only; it
+is superseded by this current verification result. The Python prototype's coverage and mutation results do not
+establish coverage or mutation results for the C# submission.
 
-Replace each `[ ]` with your own result and notes.
+## D. Candidate's independent review
 
-- [ ] Installed the .NET 10 SDK; `dotnet --version` = ______
-- [ ] `dotnet restore` succeeded (adjust package versions if not): ______
-- [ ] `dotnet build -warnaserror` result (list and fix anything reported): ______
-- [ ] `dotnet test` result (pass/fail counts): ______
-- [ ] `dotnet test -p:CollectCoverage=true` (line ___ % / branch ___ %); added tests for any gap: ______
-- [ ] Ran Stryker (or broke a rule by hand) and confirmed tests fail: ______
-- [ ] Ran SonarQube/Checkmarx or your organisation's equivalents: ______
-- [ ] Read every file in `src/` and can explain each guard and lock.
-- [ ] Challenged policy A3 (skip-and-retain) and A5 (reconciliation): agree / changed to ______
-- [ ] Hand-traced one FIFO scenario and one ineligible-at-front scenario through the code.
-- [ ] Reviewed `docs/LIMITATIONS.md`; added anything you found: ______
-- [ ] The brief references a scorecard file (`Course-Registration-Rubric-Score.md`) that was **not supplied**,
-      so no self-score is included.
-- [ ] Time spent / what you personally changed or rejected: ______
+Copilot compared the implementation, tests and deliverables to the supplied criteria and verified the current
+build/test command above. This does not claim that the candidate personally performed a line-by-line review.
+Before submission, the candidate should still read the implementation, challenge the documented policy, and
+record any personal changes or concerns here. The following tooling checks remain optional/unrun in this review:
+
+- Coverage report (`dotnet test --no-build -p:CollectCoverage=true`): 100% line, branch and method coverage (2026-11-29, local Windows run).
+- Mutation test (Stryker or a deliberate defect): ______
+- Vulnerability scan / SonarQube / Checkmarx: ______
+- Candidate's review of guards, locking, FIFO and ineligible-at-front behavior: ______
+- Additional limitations or changes personally identified: ______
 
 Signed (name/date): ______________________

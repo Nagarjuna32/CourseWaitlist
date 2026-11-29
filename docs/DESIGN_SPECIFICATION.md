@@ -67,7 +67,7 @@ composition root (`CliRunner.BuildContext`) and tests.
 | **S**ingle Responsibility | `CourseOffering` = seat/queue rules; `PrerequisitePolicy` = eligibility; `EnrollmentService` = validation + locking + orchestration; repositories = storage; `OperationResult` = output shape; `CliRunner` = I/O. |
 | **O**pen/Closed | New eligibility rules are new `IEligibilityPolicy` implementations; new storage is a new repository implementation. `EnrollmentService` is untouched. |
 | **L**iskov Substitution | Any `ILearnerRepository`/`IOfferingRepository`/`IEligibilityPolicy` can replace the shipped ones. Tests do exactly this: `ForgetfulLearnerRepository`, `ExplodingPolicy`, `YieldingPolicy`. |
-| **I**nterface Segregation | Narrow ports: learner repo = `Find`/`Save`; offering repo = `Get`/`Save`; policy = one method. |
+| **I**nterface Segregation | Narrow ports: learner repo = `Find`/`Save`; offering repo = `GetOffering`/`Save`; policy = one method. |
 | **D**ependency Inversion | `EnrollmentService` depends on interfaces only; wiring happens in the composition root and tests. |
 
 ### 2.3 Coding standards applied
@@ -76,8 +76,9 @@ Nullable reference types enabled everywhere; `ArgumentNullException.ThrowIfNull`
 clauses; immutable value objects (`record`, `FrozenSet`); file-scoped namespaces; collection expressions;
 no mutable statics; no reflection, `dynamic`, `unsafe` or process/file/network APIs; sealed classes by
 default; constant (non-interpolated) user-facing messages; invariant-culture formatting
-(`string.Create(CultureInfo.InvariantCulture, ...)`); central package management and a pinned SDK
-(`global.json`); `.editorconfig`; analysis level `latest-recommended`, with CI building under `-warnaserror`.
+(`string.Create(CultureInfo.InvariantCulture, ...)`); central package management and an SDK 10 baseline in
+`global.json` with major-version roll-forward; `.editorconfig`; analysis level `latest-recommended`, with CI
+building under `-warnaserror`.
 
 ---
 
@@ -181,9 +182,9 @@ Enroll(L):
 | Supply chain | One runtime package (Microsoft); versions pinned centrally; `NuGetAudit` enabled; CI also runs `dotnet list package --vulnerable`. |
 | Code smells | Small methods, no duplicated literals, no dead code, sealed types, guard clauses. |
 
-*Honest scope note:* the authoring environment had no .NET SDK, SonarQube or Checkmarx, so none of these were
-executed. They are design goals; `sonar-project.properties`, the CI workflow and the commands in the README
-run the real gates.
+*Verification note:* the initial authoring environment had no .NET SDK, SonarQube or Checkmarx. The current
+.NET build and test verification is recorded in `docs/AI_PROMPT_USE_RECORD.md`; SonarQube and Checkmarx remain
+unrun. `sonar-project.properties`, the CI workflow and the README commands describe the available gates.
 
 ---
 
